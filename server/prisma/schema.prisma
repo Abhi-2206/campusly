@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+model Department {
+  id               String           @id @default(cuid())
+  code             String           @unique
+  name             String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  users            User[]
+  courses          Course[]
+  timetableEntries TimetableEntry[]
+}
+
+model User {
+  id                String              @id @default(cuid())
+  email             String              @unique
+  name              String
+  passwordHash      String
+  role              Role                @default(STUDENT)
+  departmentId      String?
+  semester          Int?
+  section           String?
+  rollNumber        String?             @unique
+  isActive          Boolean             @default(true)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  department        Department?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  taughtCourses     Course[]            @relation("CourseTeacher")
+  enrollments       Enrollment[]
+  timetableEntries  TimetableEntry[]    @relation("TimetableTeacher")
+  startedSessions   AttendanceSession[] @relation("SessionTeacher")
+  attendanceRecords AttendanceRecord[]  @relation("StudentAttendance")
+
+  @@index([departmentId, semester, section])
+}
+
+model Course {
+  id                 String              @id @default(cuid())
+  code               String              @unique
+  name               String
+  departmentId       String
+  semester           Int
+  teacherId          String?
+  credits            Int                 @default(3)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  department         Department          @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  teacher            User?               @relation("CourseTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+  enrollments        Enrollment[]
+  timetableEntries   TimetableEntry[]
+  attendanceSessions AttendanceSession[]
+
+  @@index([departmentId, semester])
+  @@index([teacherId])
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  studentId String
+  courseId  String
+  createdAt DateTime @default(now())
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+}
+
+model TimetableEntry {
+  id                 String              @id @default(cuid())
+  courseId           String
+  teacherId          String
+  departmentId       String
+  dayOfWeek          DayOfWeek
+  startTime          String
+  endTime            String
+  room               String
+  semester           Int
+  section            String
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  course             Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacher            User                @relation("TimetableTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
+  department         Department          @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  attendanceSessions AttendanceSession[]
+
+  @@index([dayOfWeek, teacherId])
+  @@index([dayOfWeek, room])
+  @@index([departmentId, semester, section, dayOfWeek])
+  @@index([courseId])
+}
+
+model AttendanceSession {
+  id               String             @id @default(cuid())
+  courseId         String
+  timetableEntryId String?
+  teacherId        String
+  code             String
+  codeExpiresAt    DateTime
+  isActive         Boolean            @default(true)
+  startedAt        DateTime           @default(now())
+  closedAt         DateTime?
+  geoRequired      Boolean            @default(false)
+  campusLat        Float?
+  campusLng        Float?
+  radiusMeters     Int?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  course           Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  timetableEntry   TimetableEntry?    @relation(fields: [timetableEntryId], references: [id], onDelete: SetNull)
+  teacher          User               @relation("SessionTeacher", fields: [teacherId], references: [id], onDelete: Restrict)
+  records          AttendanceRecord[]
+
+  @@index([courseId, isActive])
+  @@index([code, isActive])
+  @@index([teacherId, startedAt])
+}
+
+model AttendanceRecord {
+  id             String            @id @default(cuid())
+  sessionId      String
+  studentId      String
+  status         AttendanceStatus  @default(PRESENT)
+  checkedInAt    DateTime          @default(now())
+  latitude       Float?
+  longitude      Float?
+  distanceMeters Float?
+  markedManually Boolean           @default(false)
+  updatedById    String?
+  note           String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  session        AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student        User              @relation("StudentAttendance", fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, studentId])
+  @@index([studentId, checkedInAt])
+  @@index([sessionId, status])
+}
