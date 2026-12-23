@@ -1,5 +1,14 @@
-import { NavLink } from 'react-router-dom';
-import { CalendarDays, ClipboardCheck, Home, Moon, Sun, X } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import {
+  CalendarDays,
+  ClipboardCheck,
+  Home,
+  Moon,
+  ShieldCheck,
+  Sun,
+  UserCircle,
+  X,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 interface SidebarProps {
@@ -9,14 +18,19 @@ interface SidebarProps {
   onToggleDarkMode: () => void;
 }
 
-const navItems = [
+const baseNavItems = [
   { to: '/', label: 'Overview', icon: Home, end: true },
   { to: '/timetable', label: 'Timetable', icon: CalendarDays },
   { to: '/attendance', label: 'Attendance', icon: ClipboardCheck },
+  { to: '/profile', label: 'Profile', icon: UserCircle },
 ];
 
 export default function Sidebar({ open, onClose, darkMode, onToggleDarkMode }: SidebarProps) {
   const { user } = useAuth();
+  const navItems =
+    user?.role === 'ADMIN'
+      ? [...baseNavItems, { to: '/admin', label: 'Admin', icon: ShieldCheck }]
+      : baseNavItems;
 
   return (
     <>
@@ -79,18 +93,26 @@ export default function Sidebar({ open, onClose, darkMode, onToggleDarkMode }: S
 
         <div className="space-y-3 border-t border-slate-200 p-4 dark:border-slate-800">
           {user ? (
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
+            <Link
+              to="/profile"
+              onClick={onClose}
+              className="block rounded-xl bg-slate-50 p-3 transition-colors hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800"
+            >
               <p className="truncate text-sm font-medium text-slate-900 dark:text-white">
                 {user.name}
               </p>
               <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                 {user.role} • {user.email}
               </p>
-            </div>
+            </Link>
           ) : (
-            <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
-              No auth token set yet. Connect the Auth module to sign in.
-            </div>
+            <Link
+              to="/profile"
+              onClick={onClose}
+              className="block rounded-xl bg-amber-50 p-3 text-xs text-amber-800 transition-colors hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200 dark:hover:bg-amber-950/60"
+            >
+              Not signed in yet. Click here to sign in with your Campusly account.
+            </Link>
           )}
 
           <button
