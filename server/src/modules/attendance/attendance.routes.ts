@@ -42,11 +42,7 @@ router.post(
  *       200:
  *         description: Session list
  */
-router.get(
-  '/sessions',
-  validate({ query: listSessionsQuerySchema }),
-  controller.listSessions,
-);
+router.get('/sessions', validate({ query: listSessionsQuerySchema }), controller.listSessions);
 
 /**
  * @openapi

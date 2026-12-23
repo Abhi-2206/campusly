@@ -217,13 +217,9 @@ describe('attendance role permissions', () => {
   it('restricts teacher endpoints from students and allows teachers/admins', () => {
     const teacherGuard = requireRole('TEACHER', 'ADMIN');
     let err: unknown;
-    teacherGuard(
-      { user: studentUser } as Request,
-      {} as Response,
-      (nextErr?: unknown) => {
-        err = nextErr;
-      },
-    );
+    teacherGuard({ user: studentUser } as Request, {} as Response, (nextErr?: unknown) => {
+      err = nextErr;
+    });
     expect(err).toBeInstanceOf(AppError);
     expect((err as InstanceType<typeof AppError>).statusCode).toBe(403);
 
