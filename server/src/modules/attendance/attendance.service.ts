@@ -313,7 +313,10 @@ export async function listSessions(actor: AuthUser, query: ListSessionsQuery) {
         geoRequired: true,
         course: { select: { id: true, code: true, name: true } },
         teacher: { select: { id: true, name: true } },
-        records: { where: { studentId: actor.id }, select: { id: true, status: true, checkedInAt: true } },
+        records: {
+          where: { studentId: actor.id },
+          select: { id: true, status: true, checkedInAt: true },
+        },
       },
       orderBy: { startedAt: 'desc' },
       take: 30,
@@ -550,8 +553,10 @@ export async function getStudentSummary(student: AuthUser) {
 
   const courseSummaries = enrollments.map((enrollment) => {
     const { course } = enrollment;
-    const statuses = course.attendanceSessions.map((sess) =>
-      sess.records[0]?.status ?? (sess.isActive ? AttendanceStatus.EXCUSED : AttendanceStatus.ABSENT),
+    const statuses = course.attendanceSessions.map(
+      (sess) =>
+        sess.records[0]?.status ??
+        (sess.isActive ? AttendanceStatus.EXCUSED : AttendanceStatus.ABSENT),
     );
     const countedStatuses = course.attendanceSessions
       .filter((sess) => !sess.isActive || sess.records.length > 0)

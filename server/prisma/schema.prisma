@@ -51,6 +51,15 @@ model User {
   semester          Int?
   section           String?
   rollNumber        String?             @unique
+  enrollmentNumber  String?             @unique
+  year              Int?
+  phone             String?
+  bio               String?
+  avatarUrl         String?
+  designation       String?
+  employeeId        String?             @unique
+  tokenVersion      Int                 @default(0)
+  lastLogoutAllAt   DateTime?
   isActive          Boolean             @default(true)
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
@@ -60,8 +69,25 @@ model User {
   timetableEntries  TimetableEntry[]    @relation("TimetableTeacher")
   startedSessions   AttendanceSession[] @relation("SessionTeacher")
   attendanceRecords AttendanceRecord[]  @relation("StudentAttendance")
+  adminAuditLogs    AdminAuditLog[]     @relation("AdminAuditActor")
 
   @@index([departmentId, semester, section])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User     @relation("AdminAuditActor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([actorId, createdAt])
+  @@index([entityType, createdAt])
+  @@index([action, createdAt])
 }
 
 model Course {

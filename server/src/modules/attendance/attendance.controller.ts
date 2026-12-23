@@ -31,8 +31,7 @@ export async function startSession(req: Request, res: Response, next: NextFuncti
 
 export async function refreshCode(req: Request, res: Response, next: NextFunction) {
   try {
-    const ttlSeconds =
-      typeof req.body?.ttlSeconds === 'number' ? req.body.ttlSeconds : undefined;
+    const ttlSeconds = typeof req.body?.ttlSeconds === 'number' ? req.body.ttlSeconds : undefined;
     const session = await attendanceService.refreshSessionCode(
       requireUser(req),
       req.params.id,

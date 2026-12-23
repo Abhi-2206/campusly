@@ -1,9 +1,12 @@
 import { PrismaClient, Role, DayOfWeek, AttendanceStatus } from '@prisma/client';
+import { hashPassword } from '../src/utils/password.util.js';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('Seeding Campusly database (timetable & attendance)...');
+  console.log('Seeding Campusly database...');
+  const defaultSeedPassword = process.env.SEED_DEFAULT_PASSWORD || 'Campusly@123';
+  const defaultPasswordHash = hashPassword(defaultSeedPassword);
 
   // Departments
   const cse = await prisma.department.upsert({
@@ -18,85 +21,198 @@ async function main() {
     create: { code: 'ECE', name: 'Electronics & Communication Engineering' },
   });
 
-  // Note: passwordHash values are non-functional placeholders; real auth module hashes passwords.
+  const me = await prisma.department.upsert({
+    where: { code: 'ME' },
+    update: {},
+    create: { code: 'ME', name: 'Mechanical Engineering' },
+  });
+
+  const it = await prisma.department.upsert({
+    where: { code: 'IT' },
+    update: {},
+    create: { code: 'IT', name: 'Information Technology' },
+  });
+
   const admin = await prisma.user.upsert({
     where: { email: 'admin@campusly.local' },
-    update: {},
+    update: {
+      passwordHash: defaultPasswordHash,
+      designation: 'System Administrator',
+      employeeId: 'EMP-ADM-001',
+    },
     create: {
       email: 'admin@campusly.local',
       name: 'Campus Admin',
-      passwordHash: 'SEED_PLACEHOLDER_NOT_A_REAL_HASH',
+      passwordHash: defaultPasswordHash,
       role: Role.ADMIN,
       departmentId: cse.id,
+      phone: '+91 98000 00001',
+      bio: 'Central academic operations and campus system administrator.',
+      designation: 'System Administrator',
+      employeeId: 'EMP-ADM-001',
     },
   });
 
   const teacher1 = await prisma.user.upsert({
     where: { email: 'anita.sharma@campusly.local' },
-    update: {},
+    update: {
+      passwordHash: defaultPasswordHash,
+      designation: 'Professor',
+      employeeId: 'EMP-CSE-101',
+    },
     create: {
       email: 'anita.sharma@campusly.local',
       name: 'Dr. Anita Sharma',
-      passwordHash: 'SEED_PLACEHOLDER_NOT_A_REAL_HASH',
+      passwordHash: defaultPasswordHash,
       role: Role.TEACHER,
       departmentId: cse.id,
+      phone: '+91 98000 00101',
+      bio: 'Systems and distributed computing faculty in CSE.',
+      designation: 'Professor',
+      employeeId: 'EMP-CSE-101',
     },
   });
 
   const teacher2 = await prisma.user.upsert({
     where: { email: 'rajesh.verma@campusly.local' },
-    update: {},
+    update: {
+      passwordHash: defaultPasswordHash,
+      designation: 'Associate Professor',
+      employeeId: 'EMP-CSE-102',
+    },
     create: {
       email: 'rajesh.verma@campusly.local',
       name: 'Prof. Rajesh Verma',
-      passwordHash: 'SEED_PLACEHOLDER_NOT_A_REAL_HASH',
+      passwordHash: defaultPasswordHash,
       role: Role.TEACHER,
       departmentId: cse.id,
+      phone: '+91 98000 00102',
+      bio: 'Database architecture and query optimization instructor.',
+      designation: 'Associate Professor',
+      employeeId: 'EMP-CSE-102',
+    },
+  });
+
+  const teacher3 = await prisma.user.upsert({
+    where: { email: 'priya.menon@campusly.local' },
+    update: {},
+    create: {
+      email: 'priya.menon@campusly.local',
+      name: 'Dr. Priya Menon',
+      passwordHash: defaultPasswordHash,
+      role: Role.TEACHER,
+      departmentId: ece.id,
+      phone: '+91 98000 00103',
+      bio: 'Signal processing and embedded systems researcher.',
+      designation: 'Assistant Professor',
+      employeeId: 'EMP-ECE-103',
     },
   });
 
   const student1 = await prisma.user.upsert({
     where: { email: 'aarav.patel@campusly.local' },
-    update: {},
+    update: {
+      passwordHash: defaultPasswordHash,
+      enrollmentNumber: 'ENR2023CSE001',
+      year: 3,
+    },
     create: {
       email: 'aarav.patel@campusly.local',
       name: 'Aarav Patel',
-      passwordHash: 'SEED_PLACEHOLDER_NOT_A_REAL_HASH',
+      passwordHash: defaultPasswordHash,
       role: Role.STUDENT,
       departmentId: cse.id,
+      year: 3,
       semester: 5,
       section: 'A',
       rollNumber: 'CSE23A001',
+      enrollmentNumber: 'ENR2023CSE001',
+      phone: '+91 98111 00001',
+      bio: 'Third-year CSE student interested in operating systems and cloud infra.',
     },
   });
 
   const student2 = await prisma.user.upsert({
     where: { email: 'meera.nair@campusly.local' },
-    update: {},
+    update: {
+      passwordHash: defaultPasswordHash,
+      enrollmentNumber: 'ENR2023CSE002',
+      year: 3,
+    },
     create: {
       email: 'meera.nair@campusly.local',
       name: 'Meera Nair',
-      passwordHash: 'SEED_PLACEHOLDER_NOT_A_REAL_HASH',
+      passwordHash: defaultPasswordHash,
       role: Role.STUDENT,
       departmentId: cse.id,
+      year: 3,
       semester: 5,
       section: 'A',
       rollNumber: 'CSE23A002',
+      enrollmentNumber: 'ENR2023CSE002',
+      phone: '+91 98111 00002',
+      bio: 'Full-stack builder and campus hackathon organizer.',
     },
   });
 
   const student3 = await prisma.user.upsert({
     where: { email: 'rohan.das@campusly.local' },
-    update: {},
+    update: {
+      passwordHash: defaultPasswordHash,
+      enrollmentNumber: 'ENR2023CSE003',
+      year: 3,
+    },
     create: {
       email: 'rohan.das@campusly.local',
       name: 'Rohan Das',
-      passwordHash: 'SEED_PLACEHOLDER_NOT_A_REAL_HASH',
+      passwordHash: defaultPasswordHash,
       role: Role.STUDENT,
       departmentId: cse.id,
+      year: 3,
       semester: 5,
       section: 'A',
       rollNumber: 'CSE23A003',
+      enrollmentNumber: 'ENR2023CSE003',
+      phone: '+91 98111 00003',
+      bio: 'Networking enthusiast and robotics club lead.',
+    },
+  });
+
+  const student4 = await prisma.user.upsert({
+    where: { email: 'diya.kapoor@campusly.local' },
+    update: {},
+    create: {
+      email: 'diya.kapoor@campusly.local',
+      name: 'Diya Kapoor',
+      passwordHash: defaultPasswordHash,
+      role: Role.STUDENT,
+      departmentId: ece.id,
+      year: 3,
+      semester: 5,
+      section: 'B',
+      rollNumber: 'ECE23B001',
+      enrollmentNumber: 'ENR2023ECE001',
+      phone: '+91 98111 00004',
+      bio: 'VLSI and DSP undergraduate student.',
+    },
+  });
+
+  const student5 = await prisma.user.upsert({
+    where: { email: 'kabir.singh@campusly.local' },
+    update: {},
+    create: {
+      email: 'kabir.singh@campusly.local',
+      name: 'Kabir Singh',
+      passwordHash: defaultPasswordHash,
+      role: Role.STUDENT,
+      departmentId: it.id,
+      year: 2,
+      semester: 4,
+      section: 'A',
+      rollNumber: 'IT24A001',
+      enrollmentNumber: 'ENR2024IT001',
+      phone: '+91 98111 00005',
+      bio: 'Second-year IT student exploring AI and web engineering.',
     },
   });
 
@@ -140,19 +256,45 @@ async function main() {
     },
   });
 
-  await prisma.course.upsert({
+  const ec501 = await prisma.course.upsert({
     where: { code: 'EC501' },
-    update: {},
+    update: { teacherId: teacher3.id },
     create: {
       code: 'EC501',
       name: 'Digital Signal Processing',
       departmentId: ece.id,
       semester: 5,
+      teacherId: teacher3.id,
       credits: 4,
     },
   });
 
-  // Enrollments (CSE Sem 5 Sec A)
+  const it401 = await prisma.course.upsert({
+    where: { code: 'IT401' },
+    update: {},
+    create: {
+      code: 'IT401',
+      name: 'Web Engineering & APIs',
+      departmentId: it.id,
+      semester: 4,
+      teacherId: teacher2.id,
+      credits: 3,
+    },
+  });
+
+  await prisma.course.upsert({
+    where: { code: 'ME301' },
+    update: {},
+    create: {
+      code: 'ME301',
+      name: 'Thermodynamics',
+      departmentId: me.id,
+      semester: 3,
+      credits: 4,
+    },
+  });
+
+  // Enrollments (CSE Sem 5 Sec A + ECE/IT samples)
   const students = [student1, student2, student3];
   const courses = [cs501, cs502, cs503];
   for (const student of students) {
@@ -164,6 +306,16 @@ async function main() {
       });
     }
   }
+  await prisma.enrollment.upsert({
+    where: { studentId_courseId: { studentId: student4.id, courseId: ec501.id } },
+    update: {},
+    create: { studentId: student4.id, courseId: ec501.id },
+  });
+  await prisma.enrollment.upsert({
+    where: { studentId_courseId: { studentId: student5.id, courseId: it401.id } },
+    update: {},
+    create: { studentId: student5.id, courseId: it401.id },
+  });
 
   // Timetable entries (idempotent via fixed IDs)
   const timetableData = [
@@ -320,6 +472,21 @@ async function main() {
       });
     }
   }
+
+  // Initial admin audit log entry (idempotent via fixed ID)
+  await prisma.adminAuditLog.upsert({
+    where: { id: 'audit-seed-init' },
+    update: {},
+    create: {
+      id: 'audit-seed-init',
+      actorId: admin.id,
+      action: 'SYSTEM_SEED',
+      entityType: 'DEPARTMENT',
+      entityId: cse.id,
+      summary: 'Initialized baseline departments, courses, faculty, and student enrollments.',
+      metadata: { departments: ['CSE', 'ECE', 'ME', 'IT'] },
+    },
+  });
 
   console.log('Seed completed.');
 }

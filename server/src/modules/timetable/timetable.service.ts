@@ -61,12 +61,7 @@ export function timeToMinutes(time: string): number {
   return hours * 60 + minutes;
 }
 
-export function timesOverlap(
-  startA: string,
-  endA: string,
-  startB: string,
-  endB: string,
-): boolean {
+export function timesOverlap(startA: string, endA: string, startB: string, endB: string): boolean {
   const aStart = timeToMinutes(startA);
   const aEnd = timeToMinutes(endA);
   const bStart = timeToMinutes(startB);
@@ -95,7 +90,9 @@ export function findConflicts(
   for (const existing of existingEntries) {
     if (candidate.id && existing.id === candidate.id) continue;
     if (existing.dayOfWeek !== candidate.dayOfWeek) continue;
-    if (!timesOverlap(candidate.startTime, candidate.endTime, existing.startTime, existing.endTime)) {
+    if (
+      !timesOverlap(candidate.startTime, candidate.endTime, existing.startTime, existing.endTime)
+    ) {
       continue;
     }
 
@@ -173,9 +170,11 @@ export function classifyTodayClasses<T extends { startTime: string; endTime: str
   return { entries: annotated, currentClass, nextClass };
 }
 
-export function filterUpcomingWithinWindow<
-  T extends { dayOfWeek: DayOfWeek; startTime: string },
->(entries: T[], withinMinutes: number, now: Date = new Date()): T[] {
+export function filterUpcomingWithinWindow<T extends { dayOfWeek: DayOfWeek; startTime: string }>(
+  entries: T[],
+  withinMinutes: number,
+  now: Date = new Date(),
+): T[] {
   const today = getDayOfWeekFromDate(now);
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const upperBound = nowMinutes + withinMinutes;
@@ -398,10 +397,20 @@ export async function deleteTimetableEntry(id: string) {
 
 export async function listTimetableMeta() {
   const [departments, courses, teachers] = await Promise.all([
-    prisma.department.findMany({ orderBy: { code: 'asc' }, select: { id: true, code: true, name: true } }),
+    prisma.department.findMany({
+      orderBy: { code: 'asc' },
+      select: { id: true, code: true, name: true },
+    }),
     prisma.course.findMany({
       orderBy: { code: 'asc' },
-      select: { id: true, code: true, name: true, departmentId: true, semester: true, teacherId: true },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        departmentId: true,
+        semester: true,
+        teacherId: true,
+      },
     }),
     prisma.user.findMany({
       where: { role: { in: [Role.TEACHER, Role.ADMIN] }, isActive: true },

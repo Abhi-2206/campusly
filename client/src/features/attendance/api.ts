@@ -110,7 +110,9 @@ export async function startAttendanceSession(payload: {
   return data.data;
 }
 
-export async function fetchAttendanceSessions(activeOnly = false): Promise<AttendanceSessionSummary[]> {
+export async function fetchAttendanceSessions(
+  activeOnly = false,
+): Promise<AttendanceSessionSummary[]> {
   const { data } = await api.get<ApiResponse<AttendanceSessionSummary[]>>('/attendance/sessions', {
     params: { activeOnly: activeOnly ? 'true' : 'false' },
   });
@@ -161,9 +163,8 @@ export async function checkInWithCode(payload: {
 }
 
 export async function fetchMyAttendanceSummary(): Promise<StudentAttendanceSummaryResponse> {
-  const { data } = await api.get<ApiResponse<StudentAttendanceSummaryResponse>>(
-    '/attendance/my-summary',
-  );
+  const { data } =
+    await api.get<ApiResponse<StudentAttendanceSummaryResponse>>('/attendance/my-summary');
   return data.data;
 }
 

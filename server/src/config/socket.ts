@@ -14,9 +14,7 @@ export function initSocket(httpServer: HttpServer): SocketIOServer {
 
   io.use((socket, next) => {
     const token =
-      typeof socket.handshake.auth?.token === 'string'
-        ? socket.handshake.auth.token
-        : undefined;
+      typeof socket.handshake.auth?.token === 'string' ? socket.handshake.auth.token : undefined;
 
     if (!token) {
       next(new Error('Authentication required'));

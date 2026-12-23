@@ -1,8 +1,10 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
-import { CalendarDays, ClipboardCheck } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, ShieldCheck, UserCircle } from 'lucide-react';
 import DashboardLayout from './components/layout/DashboardLayout';
 import TimetablePage from './features/timetable/TimetablePage';
 import AttendancePage from './features/attendance/AttendancePage';
+import ProfilePage from './features/profile/ProfilePage';
+import AdminPage from './features/admin/AdminPage';
 
 function OverviewPage() {
   return (
@@ -42,6 +44,33 @@ function OverviewPage() {
             reports.
           </p>
         </Link>
+
+        <Link
+          to="/profile"
+          className="group rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:border-indigo-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+        >
+          <UserCircle className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="mt-4 text-lg font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-white">
+            Profile &amp; Directory
+          </h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Edit your profile, role-specific academic details, security settings, and campus
+            directory.
+          </p>
+        </Link>
+
+        <Link
+          to="/admin"
+          className="group rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:border-indigo-300 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+        >
+          <ShieldCheck className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+          <h2 className="mt-4 text-lg font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-white">
+            Admin Panel
+          </h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            User management, bulk CSV import, departments, courses, enrollments, and audit logs.
+          </p>
+        </Link>
       </div>
     </div>
   );
@@ -54,6 +83,8 @@ export default function App() {
         <Route path="/" element={<OverviewPage />} />
         <Route path="/timetable" element={<TimetablePage />} />
         <Route path="/attendance" element={<AttendancePage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
