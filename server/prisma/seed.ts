@@ -1,5 +1,5 @@
 import { PrismaClient, Role, DayOfWeek, AttendanceStatus } from '@prisma/client';
-import { hashPassword } from '../src/modules/users/password.util.js';
+import { hashPassword } from '../src/utils/password.util.js';
 
 const prisma = new PrismaClient();
 
